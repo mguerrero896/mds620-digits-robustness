@@ -3,3 +3,4 @@
 *.npz binary
 *.gz binary
 *.ipynb text eol=lf
+*.pdf binary

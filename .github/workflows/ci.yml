@@ -30,8 +30,8 @@ jobs:
         run: uv sync --locked
       - name: Check formatting and imports
         run: |
-          uv run --frozen ruff format --check digits tests
-          uv run --frozen ruff check digits tests
+          uv run --frozen ruff format --check digits tests tools
+          uv run --frozen ruff check digits tests tools
       - name: Run tests and a small end-to-end study
         run: uv run --frozen python -m pytest -q
       - name: Check the recorded experiment without fitting

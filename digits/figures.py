@@ -473,7 +473,7 @@ def draw_examples(examples, out):
     text(
         0.035,
         height - 0.33,
-        "Both models were correct on the clean image. The six selected examples illustrate failures, not their frequency.",
+        "Both models were correct on the clean image. These selected cases illustrate how failures occur.",
         size=10,
         color=MUTED,
     )

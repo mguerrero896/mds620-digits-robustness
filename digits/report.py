@@ -81,15 +81,28 @@ def _primary(t, d):
                 ]
             )
     robust = t["image_sensitivity"].query("view=='D'").iloc[0]
+    same_pool = summary[
+        (summary.selection == "random")
+        & (summary.budget == 410)
+        & (summary.variant == "standard")
+        & (summary.view == "shifted50")
+        & summary.passes.isin([0, 2])
+    ].set_index("model")
+    comparison = ", ".join(
+        f"{NAMES[m]} {100 * same_pool.loc[m, 'accuracy']:.2f}%"
+        for m in ("rf", "lr", "convnext", "vit")
+    )
     return f"""## Primary comparison
 
 **{recommendation}** This recommendation applies only to the two tested neural families. The rule requires at least 2 pp better mean shifted accuracy, at most 1 pp worse clean accuracy and at least four strict shifted wins. It has no significance interpretation.
+
+The rule prioritizes one specific mask position. On the aligned half-drop grid the ViT-minus-ConvNeXt difference is {pp(100 * (p.vit_aligned50 - p.convnext_aligned50).mean())} pp, compared with {pp(100 * (p.vit_shifted50 - p.convnext_shifted50).mean())} pp on the shifted grid. For perspective, shifted accuracy on exactly the same 410 random IDs was {comparison}. The recommendation makes no claim about the strongest model across all four families.
 
 The paired estimate is **Δ = {pp(d["delta_pp"])} pp** (sample SD {d["delta_sd_pp"]:.2f} pp). For each learner, D = 100 × (aligned − shifted accuracy). Δ = D(ViT) − D(ConvNeXt). A positive value means moving the mask hurts ViT more, measured relative to each network’s own aligned accuracy. Negative D means that shifting helped.
 
 ![Paired penalties, their difference and absolute accuracies](primary.png)
 
-Percent correct, two passes and 410 uniformly sampled labels. A and S denote aligned and shifted masks covering half the image. The last three columns are percentage points.
+Percent correct, two passes and the same 410 training labels. The first ten are one per class. The other 400 are sampled uniformly without replacement. A and S denote aligned and shifted masks covering half the image. The last three columns are percentage points.
 
 {table(["Seed", "ViT clean", "ViT A", "ViT S", "Conv clean", "Conv A", "Conv S", "D ViT", "D Conv", "Δ"], rows)}
 
@@ -247,6 +260,8 @@ The first three numeric columns are active minus uniform accuracy in pp. For the
 
 ![Five paired differences and the mean for each intervention](diagnostics.png)
 
+Against the eight within-split redraw means, RF under shifted half-drop has an active advantage of {pp(t["random_controls"].query("model=='rf' and view=='shifted50'").mean_pp.item())} pp. Active selection wins on {int(t["random_controls"].query("model=='rf' and view=='shifted50'").wins.item())}/5 splits with this alternative reference. The random baseline matters. The [individual draw ranges](random_controls_by_seed.csv) show how much.
+
 The fixed-scale diagnostic changes the LR input map to x/16 after acquisition. This also changes the effective regularization on raw features. Class weights use only acquired class frequencies. The duplicate control adds an exact second copy of every row. It can affect effective regularization and tree bootstraps. These interventions test specific explanations without isolating a unique cause.
 
 ### Does augmentation buy general robustness?
@@ -354,7 +369,7 @@ Within each architecture, the following contrasts are paired by split, in pp. Tr
 
 ### Which digits break?
 
-The primary networks under shifted half-drop. Error and the frequency of the most common wrong prediction are percentages of images of the true class, averaged equally across splits.
+The primary networks under shifted half-drop. For each image, count the fraction of its 16 masked views classified incorrectly or as the specified wrong digit. These rates are averaged within its true class and then equally across splits.
 
 {table(["True digit", "ViT error %", "ViT confusion", "Conv error %", "Conv confusion"], erows)}
 
@@ -368,7 +383,7 @@ At 50% masking each pixel is hidden exactly eight times in either alignment. Eve
 
 ![Paired errors and the percentage of ink hidden on the very same digit](examples.png)
 
-For each direction of a classical disagreement on the aligned grid, the example is the first eligible split, test row and draw. For neural cases one model changes from correct to wrong when the mask shifts while the other stays correct. Both must be correct on clean input and ink must change. This selection illustrates possibilities. Frequency estimates use the whole sample. The [source IDs and zero-based draw numbers](examples.csv) reconstruct the examples. Inference used a zero fill, with brown used only to show hidden pixels."""
+For each direction of a classical disagreement on the aligned grid, the example is the first eligible split, test row and draw. For neural cases one model changes from correct to wrong when the mask shifts while the other stays correct. Both models must be correct on clean input and the hidden ink fraction must change. This selection illustrates possibilities. Frequency estimates use the whole sample. The [source IDs and zero-based draw numbers](examples.csv) reconstruct the examples. Inference used a zero fill, with brown used only to show hidden pixels."""
 
 
 def _cost(t, manifest):
@@ -405,7 +420,7 @@ def _cost(t, manifest):
 
 {table(["Learner", "Pool", "Passes", "Device", "Params", "MACs", "Fit s", "Path s", "µs/view", "MiB"], lines)}
 
-Median fit wall time per final model and median prediction time per view from a batch of clean and corrupted examples. For LR/RF the path column includes all fits and policy evaluation in the 41-round curve, excluding test scoring. Neural network training excludes the prior cost of selecting its rows. MiB is the maximum allocated GPU memory during training across the indicated fits, excluding host memory and the CUDA allocator’s reserved cache. Timings include initialization overhead on first use and depend on concurrent work.
+Median fit wall time per final model and median prediction time per view from a batch of clean and corrupted examples. For LR/RF the path column includes all fits and policy evaluation at the 41 budgets (initial fit plus 40 acquisition rounds), excluding test scoring. Neural network training excludes the prior cost of selecting its rows. MiB is the maximum allocated GPU memory during training across the indicated fits, excluding host memory and the CUDA allocator’s reserved cache. The network timer starts after CPU model construction and initial hashing. It includes device transfer, optimizer setup and all epochs. The classical fit timer excludes mask preparation. First-use library overhead and concurrent work affect timings.
 
 One multiply–accumulate counts as one MAC. The estimate includes convolution, linear maps and both attention matrix products, and excludes nonlinearities, normalization and residual additions. The parameter counts include each shared tensor once. The two families are matched on trainable size, with different compute and feature grids. Classical costs are observed wall times. There is no claimed equivalence between tree operations and neural MACs. [All conditions and costs](costs.csv) include both supervised references.
 
@@ -431,7 +446,7 @@ def generate(base, out):
     write_json(out / "decision.json", d)
     make_figures(*plots, out)
     draw_examples(t["examples"], out)
-    intro = """# When confidence sampling meets missing strokes
+    intro = """# When uncertainty sampling meets missing strokes
 
 **Exploratory study on scikit-learn Digits** · 5 paired splits · 410-label endpoint · 16 masks per severity and alignment
 

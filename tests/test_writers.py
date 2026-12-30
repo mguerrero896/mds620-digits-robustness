@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from digits.artifacts import ROOT, digest_ids, plan_for
+from digits.artifacts import digest_ids, plan_for
 from digits.cohort import cohort
 from digits.contrasts import decision
 from digits.panel_data import panel
@@ -21,7 +21,32 @@ def test_published_panel_and_reference_have_disjoint_pixels():
     assert pixels.shape == (3823, 64)
     assert np.bincount(y).tolist() == [376, 389, 380, 389, 387, 376, 377, 387, 380, 382]
     assert not pixels.flags.writeable and not y.flags.writeable
-    assert len(_grid(ROOT / "results/raw")) == 30
+
+
+def test_replay_grid_joins_by_identity_and_rejects_a_mislabeled_cell(tmp_path):
+    rows = []
+    for seed in range(5):
+        for model, selection in LEARNERS:
+            passes = 2 if model in ("vit", "convnext") else 0
+            fid = f"s{seed}_{model}_{selection}_p{passes}_standard_410"
+            rows.append(
+                dict(
+                    fit_id=fid,
+                    seed=seed,
+                    model=model,
+                    selection=selection,
+                    passes=passes,
+                    variant="standard",
+                    budget=410,
+                )
+            )
+    table = pd.DataFrame(rows[::-1])
+    table.to_csv(tmp_path / "costs.csv", index=False)
+    assert set(_grid(tmp_path)) == set(table.fit_id)
+    table.loc[4, "budget"] = 110
+    table.to_csv(tmp_path / "costs.csv", index=False)
+    with pytest.raises(ValueError, match="reference cell"):
+        _grid(tmp_path)
 
 
 def test_corrupt_archive_cannot_be_used(tmp_path):

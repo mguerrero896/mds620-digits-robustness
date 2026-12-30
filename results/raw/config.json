@@ -1,0 +1,73 @@
+{
+  "batch_size": 10,
+  "dataset": "sklearn.datasets.load_digits",
+  "diagnostics": {
+    "intermediate": [
+      110,
+      210,
+      310
+    ],
+    "random_control_base": 710620,
+    "random_controls": 8,
+    "training_mask_seed": 810621
+  },
+  "evaluation": {
+    "blocks": [
+      4,
+      8
+    ],
+    "fill": 0,
+    "mask_seed": 20261230,
+    "repeats": 16,
+    "shift": [
+      1,
+      1
+    ]
+  },
+  "initial_per_class": 1,
+  "n_iterations": 40,
+  "neural": {
+    "batch_size": 64,
+    "clip_norm": 1,
+    "epochs": 120,
+    "families": [
+      "vit",
+      "convnext"
+    ],
+    "final_multiplier": 0.01,
+    "learning_rate": 0.0015,
+    "optimizer": "AdamW",
+    "passes": [
+      1,
+      2
+    ],
+    "preprocessing": "x / 8 - 1",
+    "seed_base": 620000,
+    "selections": [
+      "random",
+      "lr_margin"
+    ],
+    "warmup_epochs": 10,
+    "weight_decay": 0.05
+  },
+  "primary": {
+    "blocks": 8,
+    "budget": 410,
+    "clean_loss_cap_pp": 1,
+    "contrast": "100 * ((vit_aligned - vit_shifted) - (convnext_aligned - convnext_shifted))",
+    "min_seed_wins": 4,
+    "passes": 2,
+    "selection": "random",
+    "shifted_gain_pp": 2
+  },
+  "rf_trees": 100,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "test_fraction": 0.25,
+  "version": 1
+}

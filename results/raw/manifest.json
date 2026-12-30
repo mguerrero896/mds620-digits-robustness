@@ -1,0 +1,91 @@
+{
+  "completed_utc": "2026-12-30T22:53:36.513581+00:00",
+  "config_sha256": "90f95ebca2156a7f31630bfe56391b6a956da71ba2af4be4e04327665f19b397",
+  "counts": {
+    "acquisition_fits": 1230,
+    "classical_fits": 1400,
+    "neural_fits": 40,
+    "predictions": 8775000,
+    "scored_fits": 300,
+    "view_rows": 1500
+  },
+  "dataset": {
+    "classes": 10,
+    "encoding": "C-order little-endian float64 X, int64 y",
+    "name": "sklearn.datasets.load_digits",
+    "rows": 1797,
+    "sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443",
+    "shape": [
+      8,
+      8
+    ]
+  },
+  "deterministic_algorithms": true,
+  "elapsed_seconds": 668.1168772999663,
+  "files": {
+    "acquisitions.json": "b0c10a0fcc7e46427619a39054b9e158892bf98a149c3b18f74495f1be2f2b9c",
+    "class_errors.csv": "9201b69f4dbf86f9c8df15f19c79b62ffeedc5d91dad4e37a3699908bb4d3100",
+    "config.json": "90f95ebca2156a7f31630bfe56391b6a956da71ba2af4be4e04327665f19b397",
+    "costs.csv": "d404fd060e380b3696c99e203b595ad0d249a38838dc72a3adb6f26dcc0954d5",
+    "curves.csv": "77b21edd1612d8c50ab47582e6649eb343e5a84843d7fa31a1370cb5443177b2",
+    "epochs.csv": "1c71d776142c041b372f8e6fe42363a893b7a271432d4fbe30f26d8a48ffdc09",
+    "pools.json": "05451db05a767b323b38ff66d534fa4cae11822860820a5cea60b8dd5a4f960b",
+    "predictions.npz": "6da4098614f08d8571fd1cec0aff397f1e58cb234d230c41607e7a21c75f119f",
+    "removed_ink.npz": "0d5d1c1faebe8e1cdb517fd57ae4bc58add32fdde13a58e77edf077ee6b7c9a2",
+    "scores.csv": "a51042a81b708077b577487ee1b8408a8767d736149f08872d63908b62fdec97",
+    "splits.json": "5ea4cd6a88fc8208de1b7e26f0e64ceb92d22c77cf33632cbbb3c980e297becb"
+  },
+  "hardware": {
+    "compute_capability": [
+      12,
+      0
+    ],
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "cuda_runtime": "12.8",
+    "cudnn": 91002,
+    "device": "cuda",
+    "driver": "616.87",
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "gpu_memory_bytes": 25622413312,
+    "machine": "AMD64",
+    "platform": "Windows"
+  },
+  "lock_sha256": "94cd885689b767a5aa97f0da45648d63a4e54f5b6c174caf26803cc559f9769d",
+  "mode": "full",
+  "protocol_sha256": "c1a0c2cfe4fa547b6ce9ac60a85fa88ec7d46a57c8359ec65028f409c67a112e",
+  "python": "3.12.12",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "source": {
+    "commit": "dfa9766b616f6d0925bc465b33614fe4888ae73d",
+    "tracked_changes": false
+  },
+  "source_files": {
+    "digits/artifacts.py": "515b355f8e68df73aeb89527401e48753c87c5c09f7448b0d0ed65f11d419184",
+    "digits/classical.py": "49ba4058022911958afe75771934c39240e9d8a56456c91df0bd15192293d929",
+    "digits/cohort.py": "40bf76f4f4db5664ec6dab68e35a67d48a91e6dad388e05c309e351792e375f9",
+    "digits/experiment.py": "8718ff1817867acf263bd9a69dc1968e901f6ee3267f303beeb94a2a43d79f6c",
+    "digits/masks.py": "3e480885dd85f1a362d7cd1650a2a21dd8443d5a73d5b599ba487c5f3f66f027",
+    "digits/metrics.py": "b8d109f8030909fbea581f8d4e99cba99d8b5adb21555c7e6f59b7effc4c2bfb",
+    "digits/networks.py": "896cbe8a663a10d828080aa4e140b6c953e5470b1d3c7cb57e48e53066e256ac",
+    "digits/policies.py": "ce4641df0cccae8a7dad1638474c657eb025a1cef253cad3bda14d6b7e5b193b",
+    "digits/training.py": "b44436ac4d523a99c69cb75c1e4e338f7ead5da75a338a1657d07cf2c3d46d74"
+  },
+  "started_utc": "2026-12-30T22:42:28.456262+00:00",
+  "threads": 1,
+  "versions": {
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0",
+    "threadpoolctl": "3.6.0",
+    "torch": "2.10.0+cu128"
+  }
+}

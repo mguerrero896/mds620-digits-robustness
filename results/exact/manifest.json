@@ -1,0 +1,48 @@
+{
+  "completed_utc": "2026-12-30T22:55:36.403942+00:00",
+  "counts": {
+    "benchmark_predictions": 2350400,
+    "distinct_images": 1362,
+    "image_rows": 45000,
+    "matched_predictions": 585000,
+    "predictions": 264420000,
+    "refits": 20
+  },
+  "device": "cpu",
+  "elapsed_seconds": 117.40422409999883,
+  "files": {
+    "RESULTS.md": "3c7ef59147b050d341a118ba34ab368723bfb144c109afc9521132c0b952da78",
+    "contrasts.csv": "177466e09a566e12fae8524fc82673292c62903bbab1f573d81fcd8bd6660722",
+    "costs.csv": "0538e696bc8c262476c0a6e5e8515df4e241ab0f04c6afc3acfb30e965b94bb2",
+    "counts.csv": "6339560de4c2f74f2e1467e711d138abb0ca73f8bd2403369f2815d4e7a6fff2"
+  },
+  "provenance": {
+    "input_files": {
+      "costs.csv": "d404fd060e380b3696c99e203b595ad0d249a38838dc72a3adb6f26dcc0954d5",
+      "manifest.json": "eb47500fd405b70ea35e74a024e9c54be0adbe4f0056461c06d4db1aaf7f2c15",
+      "pools.json": "05451db05a767b323b38ff66d534fa4cae11822860820a5cea60b8dd5a4f960b",
+      "predictions.npz": "6da4098614f08d8571fd1cec0aff397f1e58cb234d230c41607e7a21c75f119f",
+      "splits.json": "5ea4cd6a88fc8208de1b7e26f0e64ceb92d22c77cf33632cbbb3c980e297becb"
+    },
+    "source_files": {
+      "digits/artifacts.py": "515b355f8e68df73aeb89527401e48753c87c5c09f7448b0d0ed65f11d419184",
+      "digits/classical.py": "49ba4058022911958afe75771934c39240e9d8a56456c91df0bd15192293d929",
+      "digits/cohort.py": "40bf76f4f4db5664ec6dab68e35a67d48a91e6dad388e05c309e351792e375f9",
+      "digits/exact.py": "2dea09a2e2c6fe6746f7f61e872124ca06c47caf695d79e29ea6c3a1553c09d0",
+      "digits/masks.py": "3e480885dd85f1a362d7cd1650a2a21dd8443d5a73d5b599ba487c5f3f66f027",
+      "digits/verify.py": "fdd4f65b25b02fa0785f4364a4150a6855fc250fafcbe35e1a5586e9b6a4acee",
+      "docs/EXACT_PLAN.md": "b101bedc8c142a5b9f3e3863aa2c78d966bb84794db0bde46fd11400185df39c",
+      "protocol.json": "c1a0c2cfe4fa547b6ce9ac60a85fa88ec7d46a57c8359ec65028f409c67a112e",
+      "uv.lock": "94cd885689b767a5aa97f0da45648d63a4e54f5b6c174caf26803cc559f9769d"
+    }
+  },
+  "threads": 1,
+  "views": {
+    "aligned25": 1820,
+    "aligned50": 12870,
+    "clean": 1,
+    "shifted25": 1820,
+    "shifted50": 12870
+  },
+  "workers": 4
+}

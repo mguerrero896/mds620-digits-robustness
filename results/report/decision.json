@@ -1,0 +1,39 @@
+{
+  "convnext": {
+    "clean_advantage_pp": 10.444444444444445,
+    "criteria": {
+      "clean": true,
+      "consistency": true,
+      "shifted": true
+    },
+    "shifted_advantage_pp": 18.011111111111113,
+    "wins": 5
+  },
+  "delta_by_seed_pp": [
+    22.805555555555557,
+    19.583333333333343,
+    24.819444444444436,
+    34.763888888888886,
+    23.000000000000004
+  ],
+  "delta_omit_one_pp": [
+    25.541666666666664,
+    26.34722222222222,
+    25.038194444444446,
+    22.552083333333336,
+    25.493055555555557
+  ],
+  "delta_pp": 24.994444444444447,
+  "delta_sd_pp": 5.777582461976483,
+  "vit": {
+    "clean_advantage_pp": -10.444444444444445,
+    "criteria": {
+      "clean": false,
+      "consistency": false,
+      "shifted": false
+    },
+    "shifted_advantage_pp": -18.011111111111113,
+    "wins": 0
+  },
+  "winner": "convnext"
+}

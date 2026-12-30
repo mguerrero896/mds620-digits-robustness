@@ -1,0 +1,7 @@
+case,comparison,seed,image_id,position,draw,digit,aligned_ink,shifted_ink,left_clean,left_aligned,left_shifted,right_clean,right_aligned,right_shifted
+lr_random_only,lr,0,1364,0,10,2,0.301587301587,0.149206349206,2,0,3,2,2,2
+lr_active_only,lr,0,1364,0,4,2,0.663492063492,0.507936507937,2,2,2,2,3,3
+rf_random_only,rf,0,1579,1,0,0,0.697452229299,0.624203821656,0,4,0,0,0,0
+rf_active_only,rf,0,1023,2,5,4,0.532507739938,0.681114551084,4,4,7,4,3,7
+vit_flip,neural,0,1023,2,0,4,0.566563467492,0.582043343653,4,4,3,4,4,4
+convnext_flip,neural,0,1424,10,14,9,0.389473684211,0.361403508772,9,9,9,9,9,2

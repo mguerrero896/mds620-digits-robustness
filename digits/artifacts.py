@@ -85,7 +85,13 @@ def plan_for(smoke=False):
         raise ValueError("Protocol changed. Version a new design and digest before running.")
     plan = json.loads(source.read_text(encoding="utf8"))
     if smoke:
-        plan.update(seeds=[0], n_iterations=2, rf_trees=5)
+        plan.update(
+            seeds=[0],
+            n_iterations=2,
+            rf_trees=5,
+            primary=None,
+            smoke_scope={"endpoint": 30, "curve_images": 450, "evaluation_images": 64},
+        )
         plan["neural"].update(epochs=2, warmup_epochs=1)
         plan["diagnostics"].update(intermediate=[], random_controls=1)
     return plan

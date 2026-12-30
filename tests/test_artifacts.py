@@ -8,6 +8,7 @@ def test_fresh_output_only(tmp_path):
     plan = artifacts.plan_for()
     first = artifacts.begin(out, plan, "cpu", False)
     other = artifacts.plan_for(smoke=True)
+    assert other["primary"] is None and other["smoke_scope"]["endpoint"] == 30
     with pytest.raises(FileExistsError):
         artifacts.begin(out, other, "cpu", True)
     second = artifacts.begin(tmp_path / "new", other, "cpu", True)

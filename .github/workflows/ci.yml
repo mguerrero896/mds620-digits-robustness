@@ -1,0 +1,38 @@
+name: CPU checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@681c641aba71e4a1c380be3ab5e12ad51f415867 # v7.1.6
+        with:
+          version: "0.9.24"
+          enable-cache: true
+      - name: Install the locked CPU environment
+        run: uv sync --locked
+      - name: Check formatting and imports
+        run: |
+          uv run --frozen ruff format --check digits tests
+          uv run --frozen ruff check digits tests
+      - name: Run tests and a small end-to-end study
+        run: uv run --frozen python -m pytest -q
+      - name: Check the recorded experiment without fitting
+        run: uv run --frozen python -m digits verify results

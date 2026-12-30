@@ -1,0 +1,37 @@
+{
+  "aligned_reversal": {
+    "lr": {
+      "mean": true,
+      "pairs": 5
+    },
+    "rf": {
+      "mean": true,
+      "pairs": 5
+    }
+  },
+  "architecture_gates": {
+    "convnext": {
+      "clean_advantage_pp": 11.20062777923097,
+      "criteria": {
+        "clean": true,
+        "consistency": true,
+        "shifted": true
+      },
+      "shifted_advantage_pp": 17.167800156944807,
+      "wins": 5
+    },
+    "vit": {
+      "clean_advantage_pp": -11.20062777923097,
+      "criteria": {
+        "clean": false,
+        "consistency": false,
+        "shifted": false
+      },
+      "shifted_advantage_pp": -17.167800156944807,
+      "wins": 0
+    },
+    "winner": "convnext"
+  },
+  "delta_pp": 23.528969395762488,
+  "positive_delta": true
+}

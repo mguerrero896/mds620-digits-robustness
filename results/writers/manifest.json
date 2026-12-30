@@ -1,0 +1,40 @@
+{
+  "completed_utc": "2026-12-30T23:05:04.225356+00:00",
+  "counts": {
+    "classical_replays": 20,
+    "neural_replays": 10,
+    "panel_predictions": 7454850,
+    "reference_predictions": 877500,
+    "unique_panel_images": 3823
+  },
+  "device": "cuda",
+  "elapsed_seconds": 141.50936809997074,
+  "files": {
+    "RESULTS.md": "678a2a08bc0abb72c756752e35fc11bb6f416ddb2eb3bad561e2076d66d1b88f",
+    "balanced_effects.csv": "51e1a39283278a0bb8e22739ee2c23a40006dea02a674993f4dc6c1f35465fb7",
+    "checks.json": "13367f7b7d343282c00dc9e6b6ff83f6b9234c9b0a68ab2d1bcb9c666b20685e",
+    "effects.csv": "2c7c9849fdc99fbbfa00b4880d64e5f19cc5c7a418415780be75b42eaecd09d4",
+    "predictions.npz": "b10ce9c7493b6464c27369713e4382c084f94371e61bc05d67d76ffb0a2298c4",
+    "replays.csv": "dc8b20abb6eb1f111d76969af7454efeacee7bf33c95582256c32285134bfdd9",
+    "scores.csv": "95c1e55be1d49661fc58fef237a632c63a1afc660b5a6077300a9bf23c915f7c",
+    "summary.csv": "e9488316075c57f79afcc7d608e1d6315a8cabc522062f5c4bf5f20447e04ef3"
+  },
+  "inputs": {
+    "main_sha256": "eb47500fd405b70ea35e74a024e9c54be0adbe4f0056461c06d4db1aaf7f2c15",
+    "source_files": {
+      "data/optdigits.tes.gz": "aed371f0827c5e9d7ba84b677e7b2e8ab73d31291f2560f0e543ce4c33ef7ffc",
+      "data/optdigits.tra.gz": "eeaa9a3bc2962aeb1f42d4c72ae5edc7e501f0ef1cb01a4dec9c3c00d3299e34",
+      "digits/contrasts.py": "c62aed07c278b799ec6f7c075511e8614c7e531025c76973dc6d8926f0001f32",
+      "digits/panel_data.py": "fd0b02622533732a8ccba96b5b412bf5248d65425014bfc3c8352cfe697e5ab5",
+      "digits/panel_tables.py": "7c309b60518a11bd4208aacc0f849d168cb7bb97f1cc742ce7caac917d1d1ace",
+      "digits/replication.py": "03583401aac55642fe4685dbadce3f2495c09003f76b9938e2a38c08992e9ef7",
+      "digits/verify.py": "fdd4f65b25b02fa0785f4364a4150a6855fc250fafcbe35e1a5586e9b6a4acee",
+      "digits/writers.py": "668a5f08c10982d3cf674f84bfd17b6f7203dbe53d3098634bc6ff1229077a64",
+      "docs/WRITERS_PLAN.md": "3d0491d579b2028f5dd228d88f188834bfa7b6d850fff565c575d5a89e4c68ba"
+    }
+  },
+  "source": {
+    "commit": "793736790e34bc282532ed7d5e013193f249096f",
+    "tracked_changes": false
+  }
+}

@@ -24,18 +24,39 @@ def test_pilot_fixture_in_training_order():
     assert data.train[:3].tolist() == [447, 836, 1749]
     assert data.test[:3].tolist() == [1364, 1579, 1023]
     assert data.train[np.sort(data.initial)].tolist() == [
-         889, 883, 1409, 1282, 1577, 552, 60, 1243, 1578, 1419
+        889,
+        883,
+        1409,
+        1282,
+        1577,
+        552,
+        60,
+        1243,
+        1578,
+        1419,
     ]
 
 
 def _kwargs():
     data = cohort(0)
-    return dict(x=data.x_train, oracle=LabelOracle(data.y_train), initial=data.initial,
-                family="lr", policy="margin", seed=0, trees=100)
+    return dict(
+        x=data.x_train,
+        oracle=LabelOracle(data.y_train),
+        initial=data.initial,
+        family="lr",
+        policy="margin",
+        seed=0,
+        trees=100,
+    )
 
 
 def test_four_original_calls_would_fail_without_explicit_budgets():
-    for family,policy in (("lr","margin"),("lr","random"),("rf","entropy"),("rf","random")):
+    for family, policy in (
+        ("lr", "margin"),
+        ("lr", "random"),
+        ("rf", "entropy"),
+        ("rf", "random"),
+    ):
         params = _kwargs() | dict(family=family, policy=policy)
         with pytest.raises(TypeError, match="n_iterations.*batch_size"):
             active_learning_loop(**params)
@@ -44,43 +65,44 @@ def test_four_original_calls_would_fail_without_explicit_budgets():
 
 def test_refit_and_clean_pilot_trace():
     data = cohort(0)
-    records=list(active_learning_loop(**_kwargs(), n_iterations=2, batch_size=10))
-    assert [len(r.indices) for r in records] == [10,20,30]
+    records = list(active_learning_loop(**_kwargs(), n_iterations=2, batch_size=10))
+    assert [len(r.indices) for r in records] == [10, 20, 30]
     assert len({id(r.estimator) for r in records}) == 3
-    for r,hits in zip(records,[260,274,322],strict=True):
-        assert (r.estimator.predict(data.x_test)==data.y_test).sum()==hits
+    for r, hits in zip(records, [260, 274, 322], strict=True):
+        assert (r.estimator.predict(data.x_test) == data.y_test).sum() == hits
         assert len(set(r.indices)) == len(r.indices)
         np.testing.assert_allclose(r.estimator[0].mean_, data.x_train[r.indices].mean(axis=0))
-        np.testing.assert_array_equal(data.y_train[r.indices],r.labels)
+        np.testing.assert_array_equal(data.y_train[r.indices], r.labels)
 
 
 def test_policies_are_blind_and_stable():
-    for f in (query_margin_sampling,query_entropy_sampling):
-        assert tuple(inspect.signature(f).parameters)==("probabilities","batch_size")
-        probs=np.array([[1.,0,0],[.34,.33,.33],[.34,.33,.33],[.55,.45,0.]])
-        before=probs.copy()
-        assert f(probs,2).tolist()==[1,2]
-        np.testing.assert_array_equal(probs,before)
-    assert tuple(inspect.signature(query_random).parameters)==("pool_size","batch_size","seed")
-    assert query_random(80,10,4031).tolist()==np.random.RandomState(4031).choice(
-        80, size=10, replace=False
-    ).tolist()
+    for f in (query_margin_sampling, query_entropy_sampling):
+        assert tuple(inspect.signature(f).parameters) == ("probabilities", "batch_size")
+        probs = np.array([[1.0, 0, 0], [0.34, 0.33, 0.33], [0.34, 0.33, 0.33], [0.55, 0.45, 0.0]])
+        before = probs.copy()
+        assert f(probs, 2).tolist() == [1, 2]
+        np.testing.assert_array_equal(probs, before)
+    assert tuple(inspect.signature(query_random).parameters) == ("pool_size", "batch_size", "seed")
+    assert (
+        query_random(80, 10, 4031).tolist()
+        == np.random.RandomState(4031).choice(80, size=10, replace=False).tolist()
+    )
 
 
-@pytest.mark.parametrize("indices", [[1,1],[-1],[5],[1.2],[True],[],[[2]]])
+@pytest.mark.parametrize("indices", [[1, 1], [-1], [5], [1.2], [True], [], [[2]]])
 def test_invalid_query_is_atomic(indices):
-    oracle=LabelOracle(np.array([5,4,3,2,1]))
+    oracle = LabelOracle(np.array([5, 4, 3, 2, 1]))
     with pytest.raises(ValueError):
         oracle.reveal(indices)
-    assert oracle.reveal([1,2]).tolist()==[4,3]
+    assert oracle.reveal([1, 2]).tolist() == [4, 3]
     with pytest.raises(ValueError):
-        oracle.reveal([3,1])
-    assert oracle.reveal([3]).tolist()==[2]
+        oracle.reveal([3, 1])
+    assert oracle.reveal([3]).tolist() == [2]
 
 
 def test_duplicate_warm_start_and_overdraw_are_refused():
-    params=_kwargs()
-    params["initial"][1]=params["initial"][0]
+    params = _kwargs()
+    params["initial"][1] = params["initial"][0]
     with pytest.raises(ValueError):
         list(active_learning_loop(**params, n_iterations=1, batch_size=10))
     with pytest.raises(ValueError):
@@ -88,7 +110,7 @@ def test_duplicate_warm_start_and_overdraw_are_refused():
 
 
 def test_classifier_contract():
-    lr=classifier("lr")
-    rf=classifier("rf")
-    assert (lr[1].C,lr[1].solver,lr[1].max_iter,lr[1].random_state)==(1.0,"lbfgs",2000,0)
-    assert (rf.n_estimators,rf.n_jobs,rf.random_state)==(100,1,0)
+    lr = classifier("lr")
+    rf = classifier("rf")
+    assert (lr[1].C, lr[1].solver, lr[1].max_iter, lr[1].random_state) == (1.0, "lbfgs", 2000, 0)
+    assert (rf.n_estimators, rf.n_jobs, rf.random_state) == (100, 1, 0)

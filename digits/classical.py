@@ -9,6 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from .cohort import positions
 from .policies import query_entropy_sampling, query_margin_sampling, query_random
 
 HISTORICAL = (("lr", "margin"), ("lr", "random"), ("rf", "entropy"), ("rf", "random"))
@@ -45,12 +46,19 @@ def active_learning_loop(
     x, oracle, initial, *, family, policy, seed, n_iterations, batch_size, trees=100
 ):
     """Yield each fresh fit. Neither scores nor test labels enter this loop."""
+    if any(
+        isinstance(v, bool) or not isinstance(v, (int, np.integer))
+        for v in (n_iterations, batch_size)
+    ):
+        raise ValueError("Round and batch sizes must be integer counts")
+    n_iterations, batch_size = int(n_iterations), int(batch_size)
+    initial = positions(initial, size=len(x), count=10)
     if n_iterations < 0 or batch_size <= 0 or len(initial) + n_iterations * batch_size > len(x):
         raise ValueError("Invalid acquisition budget")
     if policy not in (*RULES, "random"):
         raise ValueError("Unknown acquisition policy")
     known = np.full(len(x), -1, dtype=np.int64)
-    query = np.array(initial, copy=True)
+    query = initial
     query_seconds = 0.0
     for t in range(n_iterations + 1):
         known[query] = oracle.reveal(query)
@@ -76,5 +84,5 @@ def active_learning_loop(
         else:
             probabilities = estimator.predict_proba(x[pool])
             offsets = RULES[policy](probabilities, batch_size)
-        query = pool[offsets]
+        query = pool[positions(offsets, size=len(pool), count=batch_size)]
         query_seconds = perf_counter() - start

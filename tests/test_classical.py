@@ -114,3 +114,55 @@ def test_classifier_contract():
     rf = classifier("rf")
     assert (lr[1].C, lr[1].solver, lr[1].max_iter, lr[1].random_state) == (1.0, "lbfgs", 2000, 0)
     assert (rf.n_estimators, rf.n_jobs, rf.random_state) == (100, 1, 0)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        [-1, 1, 2],
+        [0, 1, 1],
+        [0, 1, 1337],
+        [0, 1, 2, 3],
+        [0],
+        np.ones(1337, dtype=bool),
+        [[0, 1, 2]],
+        [0.0, 1.0, 2.0],
+        np.array([1, 2, 2**64 - 1], dtype=np.uint64),
+    ],
+)
+def test_hostile_policies_cannot_change_a_budget(monkeypatch, response):
+    from digits.classical import RULES
+
+    params = _kwargs()
+    monkeypatch.setitem(RULES, "margin", lambda _, n: response)
+    path = active_learning_loop(**params, n_iterations=1, batch_size=3)
+    first = next(path)
+    with pytest.raises(ValueError):
+        next(path)
+    # A rejected batch cannot spend even a single additional annotation.
+    unlabelled = np.setdiff1d(np.arange(len(params["x"])), first.indices)
+    assert len(params["oracle"].reveal(unlabelled)) == len(params["x"]) - 10
+
+
+@pytest.mark.parametrize("n,b", [(True, 1), (1, True), (2.5, 10), (1, 0), (-1, 5), (1, 3.5)])
+def test_budget_requires_nonnegative_integral_counts(n, b):
+    with pytest.raises(ValueError):
+        next(active_learning_loop(**_kwargs(), n_iterations=n, batch_size=b))
+
+
+def test_acquisition_never_depends_on_hidden_labels_for_next_batch():
+    a = _kwargs()
+    b = _kwargs()
+    hidden = np.setdiff1d(np.arange(len(a["x"])), a["initial"])
+    perturbed = cohort(0).y_train.copy()
+    perturbed[hidden] = (perturbed[hidden] + 1) % 10
+    b["oracle"] = LabelOracle(perturbed)
+
+    def second(params):
+        path = active_learning_loop(**params, n_iterations=1, batch_size=10)
+        next(path)
+        return next(path)
+
+    left, right = second(a), second(b)
+    np.testing.assert_array_equal(left.query, right.query)
+    assert not np.array_equal(left.labels, right.labels)

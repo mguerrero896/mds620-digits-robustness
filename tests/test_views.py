@@ -72,3 +72,26 @@ def test_first_crossing_is_not_a_persistence_requirement():
 def test_degenerate_curve_refused(budgets):
     with pytest.raises(ValueError):
         curve_metrics(budgets, [0.55] * len(budgets))
+
+
+@pytest.mark.parametrize(
+    "budgets",
+    [
+        [10.1, 11.2],
+        [10, np.inf],
+        [10, np.nan],
+        [-1, 10],
+        [0, 20],
+        np.array([20, 10], dtype=np.uint64),
+    ],
+)
+def test_curves_refuse_invalid_label_units(budgets):
+    with pytest.raises(ValueError):
+        curve_metrics(budgets, [0.5, 0.6])
+
+
+def test_uint64_predictions_keep_integer_confusion_indices():
+    p = np.arange(10, dtype=np.uint64)
+    stats, c = evaluate(p, p[None, :])
+    assert stats["macro_f1"] == 1.0
+    np.testing.assert_array_equal(c, np.eye(10))

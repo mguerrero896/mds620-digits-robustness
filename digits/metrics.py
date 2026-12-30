@@ -22,8 +22,10 @@ def evaluate(y, predictions):
         or any(a.dtype.kind not in "iu" or a.min() < 0 or a.max() > 9 for a in (y, preds))
     ):
         raise ValueError("Expected [draw, image] digit predictions and one label per image")
+    y = y.astype(np.int64, copy=False)
+    preds = preds.astype(np.int64, copy=False)
     draw_index = np.arange(len(preds))[:, None]
-    codes = 100 * draw_index + 10 * y.astype(int)[None, :] + preds
+    codes = 100 * draw_index + 10 * y[None, :] + preds
     draws = np.bincount(codes.ravel(), minlength=100 * len(preds)).reshape(-1, 10, 10)
     counts = draws.mean(axis=0)
     return {
@@ -40,12 +42,16 @@ def curve_metrics(budgets, accuracy):
         x.ndim != 1
         or x.size < 2
         or x.shape != y.shape
-        or not np.all(np.diff(x) > 0)
+        or x.dtype.kind not in "iu"
+        or x[0] < 1
+        or x[-1] > 1347
+        or not np.all(x[1:] > x[:-1])
         or not np.isfinite(y).all()
         or (y < 0).any()
         or (y > 1).any()
     ):
         raise ValueError("A curve requires increasing budgets and finite fractions")
+    x = x.astype(np.int64, copy=False)
     result = {"aulc": float(np.trapezoid(y, x) / (x[-1] - x[0]))}
     for threshold in (85, 90, 95):
         first = x[y >= threshold / 100]

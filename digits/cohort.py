@@ -34,6 +34,24 @@ def cohort(seed: int) -> Cohort:
     return Cohort(train, test, initial, x[train], x[test], train_y, y[test])
 
 
+def positions(values, *, size, count=None):
+    """Canonicalize one batch before NumPy can interpret booleans or negative offsets."""
+    raw = np.array(values, copy=True)
+    if (
+        raw.ndim != 1
+        or raw.dtype.kind not in "iu"
+        or not raw.size
+        or (count is not None and raw.size != count)
+        or raw.min() < 0
+        or raw.max() >= size
+        or np.unique(raw).size != raw.size
+    ):
+        raise ValueError("Expected exactly the requested number of distinct pool positions")
+    batch = raw.astype(np.intp, copy=False)
+    batch.flags.writeable = False
+    return batch
+
+
 class LabelOracle:
     """One independent, non-reusable annotation ledger per selection path."""
 
@@ -44,16 +62,8 @@ class LabelOracle:
         self.__seen = np.zeros(len(labels), dtype=bool)
 
     def reveal(self, indices):
-        index = np.asarray(indices)
-        if (
-            index.ndim != 1
-            or not index.size
-            or index.dtype.kind not in "iu"
-            or np.any(index < 0)
-            or np.any(index >= self.__labels.size)
-            or np.unique(index).size != index.size
-            or self.__seen[index].any()
-        ):
-            raise ValueError("Queries must contain distinct, unseen training positions")
+        index = positions(indices, size=len(self.__seen))
+        if self.__seen[index].any():
+            raise ValueError("An annotation has already been spent on this sample")
         self.__seen[index] = True
         return self.__labels[index].copy()

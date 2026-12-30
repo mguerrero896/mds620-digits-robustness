@@ -4,7 +4,7 @@ Use these commands from the repository root. If you only want the findings, open
 
 ## Prepare the environment
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/). The reference runs used uv 0.9.24 and CPython 3.12.12. The project selects the interpreter through `.python-version`. The first installation requires network access for the public dependencies. Digits ships with scikit-learn. Training needs no account, access key, model weights, data download, or external service.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). The reference runs used uv 0.9.24 and CPython 3.12.12. The project selects the interpreter through `.python-version`. The first installation requires network access for the public dependencies. Digits ships with scikit-learn. The additional UCI tables are [included under CC BY 4.0](../data/README.md). Training needs no account, access key, model weights, data download, or external service.
 
 | System | Locked PyTorch build | Execution |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ uv run --frozen python -m digits verify results
 uv run --frozen python tools/check_notebook.py
 ```
 
-The first command verifies digests, row identities, sampled masks, paired training metadata, predicted classes, confusion counts and both supplementary summaries. The second clears the notebook outputs **in memory**, starts a fresh kernel and checks all cells. To rewrite the notebook locally after a new verified run, use `--refresh`.
+The first command verifies digests, row identities, sampled masks, paired training metadata, predicted classes, confusion counts and all three supplementary summaries. The second clears the notebook outputs **in memory**, starts a fresh kernel and checks all cells. To rewrite the notebook locally after a new verified run, use `--refresh`.
 
 For a byte-level report check, run the following on the same software and rendering platform as the recording.
 
@@ -43,7 +43,7 @@ This re-creates tables, figures, the decision file and the report in a temporary
 uv run --frozen python -m digits reproduce --workers 4
 ```
 
-The command prints a fresh directory under `runs/`. It selects CUDA when available. Use `--device cuda` to require it, or `--device cpu` for CPU. The worker count controls the independent CPU enumeration, with one to five workers. Each forest has one internal worker. The full command fits the 40 networks, evaluates every acquisition condition and diagnostic, generates the report, runs both supplements and checks the rebuilt evidence. The terminal should finish with an identical-report file count.
+The command prints a fresh directory under `runs/`. It selects CUDA when available. Use `--device cuda` to require it, or `--device cpu` for CPU. The worker count controls the independent CPU enumeration, with one to five workers. Each forest has one internal worker. The full command fits the 40 networks, evaluates every acquisition condition and diagnostic, generates the report, runs all three supplements and checks the rebuilt evidence. The terminal should finish with an identical-report file count.
 
 To give the directory a predictable name, append `--out runs/my-study` once. Every command that produces a study requires a **new** output directory. The application never resumes from an earlier partial run. A missing manifest indicates an incomplete stage. A changed frozen configuration fails before fitting. Version a new plan and digest for a new experiment.
 
@@ -56,8 +56,11 @@ To give the directory a predictable name, append `--out runs/my-study` once. Eve
 | Render the edited PDF from the included study | `uv run --frozen python tools/brief.py --out reading.pdf` |
 | Rebuild the main report without fitting | `uv run --frozen python -m digits report results/raw --out runs/reading` |
 | Enumerate masks from a verified full run | `uv run --frozen python -m digits.exact results/raw --out runs/all-masks --workers 4` |
+| Replay original fits on the other writer group, on the original device | `uv run --frozen python -m digits writers results/raw --out runs/writers` |
 | Fit the shifted-copy intervention | `uv run --frozen python -m digits.crossover results/raw --out runs/shifted-copies` |
 | Compare a new main run to the reference | `uv run --frozen python -m digits compare results/raw runs/main` |
+
+The writer supplement replays 20 classical models and ten two-pass networks. The main manifest determines the device. All 877,500 predicted classes on the original splits and all ten final network digests must match before scoring the second panel. To change devices, run the full command to create a new primary run and a new matched panel together.
 
 The brief is a typeset interpretation of the included release. For new settings or findings, read the dynamically generated report and review the text before editing the brief.
 

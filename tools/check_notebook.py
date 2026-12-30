@@ -1,6 +1,7 @@
 """Execute the reading notebook in a fresh kernel. Refresh the tracked copy only on request."""
 
 import argparse
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -13,6 +14,8 @@ NOTEBOOK = ROOT / "Study.ipynb"
 
 
 def execute(refresh=False):
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     book = nbformat.read(NOTEBOOK, as_version=4)
     for cell in book.cells:
         if cell.cell_type == "code":

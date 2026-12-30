@@ -428,7 +428,7 @@ The run used {hw.get("gpu", hw["cpu"])} for the network cells and CPU for classi
 
 ## Limits
 
-- The test partitions and pilot effects were known before the extension. The experiment is exploratory. No held-out writer population, external dataset or optimized per-family hyperparameters were used.
+- The test partitions and pilot effects were known before the extension. The experiment is exploratory. The main splits reuse the same 13-writer source and have no writer-level separation. No family-specific hyperparameters were optimized. The separate UCI writer panel is an exploratory follow-up.
 - Each of the five splits contains 450 test images, with 2,250 appearances in total. Splits reuse test and training examples. Standard deviations describe split variation. Neither masks nor overlapping splits are independent sampling units. No null-hypothesis test or population interval is claimed.
 - The simulated start has privileged access to classes. Real annotation costs and noise are unknown. Fixed-width small models, a single training recipe, black occluders and a toroidal offset make conclusions specific to these interventions. The clean performance gap and the changed strokes offer alternative explanations for shifted accuracy.
 - These images come from the scikit-learn copy of the UCI digit test subset. This study repartitions that subset. It does not evaluate the original UCI train/test protocol. The paper that motivated the intervention evaluated ImageNet. Its findings are not evidence about these Digits classifiers."""

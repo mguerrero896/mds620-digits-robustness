@@ -1,6 +1,6 @@
 # Evidence and data dictionary
 
-The [raw directory](../results/raw) contains one full experiment. The [report](../results/report/REPORT.md) derives its tables and figures from those files. Separate [exhaustive](../results/exact/RESULTS.md) and [training-grid](../results/crossover/RESULTS.md) analyses have their own manifests. Every row ID is a zero-based index in the original scikit-learn array. IDs never identify people.
+The [raw directory](../results/raw) contains one full experiment. The [report](../results/report/REPORT.md) derives its tables and figures from those files. Separate [exhaustive](../results/exact/RESULTS.md), [training-grid](../results/crossover/RESULTS.md) and [writer-panel](../results/writers/RESULTS.md) analyses have their own manifests. Main training and test row IDs are zero-based indices in the original scikit-learn array. IDs never identify people.
 
 ## Trace one result
 
@@ -47,3 +47,9 @@ For every nonblank image under half-drop, mean hidden intensity is exactly 50% i
 [Learning by split](../results/report/learning_by_seed.csv) preserves never-reached thresholds as blanks. [Reversal by split](../results/report/reversal_by_seed.csv) separates negative interactions from literal sign changes. [Image sensitivity](../results/report/image_sensitivity.csv) provides equal-split and distinct-ID summaries. [Network results](../results/report/primary.csv), [decision](../results/report/decision.json) and [secondary differences](../results/report/secondary_by_seed.csv) retain the pairing. Fields ending in `_pp` are percentage points. The five view columns in the reversal file are also percentage-point contrasts. The five accuracy columns per network in the primary file are fractions.
 
 The exact supplement saves **integer counts** in [counts.csv](../results/exact/counts.csv). Each row represents one source image, split, method and view. The crossover stores 20 shifted-training prediction arrays and [paired results](../results/crossover/per_seed.csv). Both analyses preserve the main numerical evidence.
+
+## Additional writer panel
+
+[Thirty replays](../results/writers/replays.csv) add 20 classical fits and ten two-pass neural fits. The replay file contains the original predictions’ digest over C-order unsigned-byte arrays. It also records the final network digests and times. [Panel predictions](../results/writers/predictions.npz) preserve the 65-row scheme. The 3,823 columns follow the **UCI training file's original order** for every fit, with no data from that file entering any training step.
+
+[Scores](../results/writers/scores.csv) include balanced accuracy, the mean of the ten per-class recalls. [Effects](../results/writers/effects.csv) and [equal-class effects](../results/writers/balanced_effects.csv) give paired percentage-point differences. [Checks](../results/writers/checks.json) contains the sign criteria and the original gates evaluated with 3,823 clean and 61,168 masked outcomes per fit and grid. These counts describe coverage only. All five sets of fits share one panel.

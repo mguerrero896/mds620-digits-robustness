@@ -10,7 +10,7 @@ def arguments():
     parser = argparse.ArgumentParser(prog="python -m digits")
     commands = parser.add_subparsers(dest="action", required=True)
     for name, help_text in [
-        ("reproduce", "Run the complete study including both supplements"),
+        ("reproduce", "Run the complete study and its three supplements"),
         ("run", "Run only the main experiment including its controls"),
         ("smoke", "Run a reduced engineering check, never a scientific decision"),
     ]:
@@ -25,6 +25,9 @@ def arguments():
                 choices=range(1, 6),
                 help="CPU workers for the finite-mask check",
             )
+    p = commands.add_parser("writers", help="Replay thirty main fits on the opposite UCI panel")
+    p.add_argument("directory", type=Path, help="Verified main raw run on the same device")
+    p.add_argument("--out", type=Path, required=True)
     p = commands.add_parser("verify", help="Check saved evidence without training")
     p.add_argument("directory", type=Path, help="Evidence bundle or raw run")
     p.add_argument("--regenerate", action="store_true", help="Also compare all report bytes")
@@ -40,7 +43,7 @@ def arguments():
 def _check_bundle(root, regenerate):
     from tempfile import TemporaryDirectory
 
-    from . import crossover, exact
+    from . import crossover, exact, writers
     from .replication import check_report, check_sources
     from .report import generate
     from .verify import verify
@@ -50,6 +53,7 @@ def _check_bundle(root, regenerate):
     print("Main", verify(base))
     print("Finite masks", exact.audit(base, root / "exact"))
     print("Crossover", crossover.run(base, root / "crossover", check=True))
+    print("Writer panel", writers.run(base, root / "writers", check=True))
     if regenerate:
         with TemporaryDirectory() as tmp:
             dest = Path(tmp) / "regenerated"
@@ -69,6 +73,11 @@ def main():
         from .report import generate
 
         print(generate(args.directory, args.out))
+    elif args.action == "writers":
+        from . import writers
+
+        print(writers.run(args.directory, args.out))
+        print("Verified", writers.run(args.directory, args.out, check=True))
     elif args.action == "compare":
         from .replication import compare_runs
 
@@ -89,7 +98,7 @@ def main():
         dest = args.out or Path("runs") / f"{args.action}-{stamp}"
         print(f"Writing {dest}", flush=True)
         if args.action == "reproduce":
-            from . import crossover, exact
+            from . import crossover, exact, writers
             from .report import generate
 
             dest.mkdir(parents=True, exist_ok=False)
@@ -98,6 +107,7 @@ def main():
             print(generate(base, dest / "report"))
             print(exact.run(base, dest / "exact", args.workers))
             print(crossover.run(base, dest / "crossover"))
+            print(writers.run(base, dest / "writers"))
             _check_bundle(dest, True)
         else:
             from .verify import verify

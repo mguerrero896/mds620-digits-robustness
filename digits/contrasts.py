@@ -65,8 +65,10 @@ def matrix(scores, model, selection, *, passes=0, variant="standard", budget=410
     return wide
 
 
-def decision(primary, plan):
+def decision(primary, plan, *, images=450):
     """Integer counts make inclusive thresholds and strict per-split wins unambiguous."""
+    if type(images) is not int or images not in (450, 3823):
+        raise ValueError("Unknown evaluation panel size")
     rule = plan["primary"]
     if sorted(primary.seed.tolist()) != list(range(5)):
         raise ValueError("The architecture decision requires all five paired splits")
@@ -77,12 +79,12 @@ def decision(primary, plan):
             raise ValueError("Accuracy incompatible with the registered denominator")
         return np.rint(x).astype(np.int64)
 
-    shifted = hits("vit", "shifted50", 7200) - hits("convnext", "shifted50", 7200)
-    clean = hits("vit", "clean", 450) - hits("convnext", "clean", 450)
+    shifted = hits("vit", "shifted50", images * 16) - hits("convnext", "shifted50", images * 16)
+    clean = hits("vit", "clean", images) - hits("convnext", "clean", images)
     result = {"winner": None}
     for family, sign in (("vit", 1), ("convnext", -1)):
-        gain = 100 * int(sign * shifted.sum()) / (5 * 7200)
-        clean_gain = 100 * int(sign * clean.sum()) / (5 * 450)
+        gain = 100 * int(sign * shifted.sum()) / (5 * images * 16)
+        clean_gain = 100 * int(sign * clean.sum()) / (5 * images)
         wins = int((sign * shifted > 0).sum())
         checks = dict(
             shifted=gain >= rule["shifted_gain_pp"],

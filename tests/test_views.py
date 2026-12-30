@@ -95,3 +95,9 @@ def test_uint64_predictions_keep_integer_confusion_indices():
     stats, c = evaluate(p, p[None, :])
     assert stats["macro_f1"] == 1.0
     np.testing.assert_array_equal(c, np.eye(10))
+
+
+@pytest.mark.parametrize("values", [[True, True], [".1", ".9"], [0.2 + 0j, 0.6 + 0j]])
+def test_only_real_accuracy_fractions(values):
+    with pytest.raises(ValueError):
+        curve_metrics([10, 20], values)

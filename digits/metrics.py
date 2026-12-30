@@ -42,6 +42,7 @@ def curve_metrics(budgets, accuracy):
         x.ndim != 1
         or x.size < 2
         or x.shape != y.shape
+        or y.dtype.kind not in "iuf"
         or x.dtype.kind not in "iu"
         or x[0] < 1
         or x[-1] > 1347
@@ -52,6 +53,7 @@ def curve_metrics(budgets, accuracy):
     ):
         raise ValueError("A curve requires increasing budgets and finite fractions")
     x = x.astype(np.int64, copy=False)
+    y = y.astype(np.float64, copy=False)
     result = {"aulc": float(np.trapezoid(y, x) / (x[-1] - x[0]))}
     for threshold in (85, 90, 95):
         first = x[y >= threshold / 100]

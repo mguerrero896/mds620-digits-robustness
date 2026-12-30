@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the software version used and acknowledge the original data and research listed in docs/PROVENANCE.md."
+title: "When uncertainty sampling meets missing strokes"
+authors:
+  - name: "Digits robustness study contributors"
+version: "1.0.0"
+type: software
+abstract: "A paired study of uncertainty sampling, visual occlusion and looped image models on scikit-learn Digits."
+keywords:
+  - active learning
+  - computer vision
+  - occlusion
+  - reproducibility
+  - PyTorch

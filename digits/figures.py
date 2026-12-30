@@ -201,7 +201,7 @@ def _primary(scores):
     d = np.stack([p[:, 1] - p[:, 2] for p in panels])
     d = np.column_stack([d, d.mean(axis=1)])
     pair.hlines(rows, *d, color="#9baebd", lw=2.2)
-    pair.set_xlim(min(0, d.min()) - 0.6, max(0, d.max()) + 0.6)
+    pair.set_xlim(min(0, d.min()) - 1.8, max(0, d.max()) + 1.8)
     for i, (name, color, marker) in enumerate(NETWORKS.values()):
         pair.scatter(
             d[i], rows, s=56, color=color, marker=marker, label=name, ec="white", zorder=3
@@ -376,3 +376,106 @@ def make_figures(scores, curves, class_errors, out: Path):
             fig = draw(scores, *args)
             fig.canvas.print_figure(out / f"{name}.png", dpi=150, facecolor="white")
             fig.clear()
+
+
+def draw_examples(examples, out):
+    """First eligible matched failures in each direction, with the hidden pixels tinted."""
+    from .cohort import cohort
+    from .masks import evaluation_masks
+
+    names = {
+        "lr": ("LR · margin", "LR · random"),
+        "rf": ("RF · entropy", "RF · random"),
+        "neural": ("ViT", "ConvNeXt"),
+    }
+    n = len(examples)
+    if not n:
+        raise ValueError("No examples available")
+    height = 2.08 + 1.43 * n
+    fig = Figure(figsize=(12, height), facecolor="white")
+    FigureCanvasAgg(fig)
+    navy = "#162f48"
+    tint = mpl.colors.to_rgb("#965526")
+
+    def text(x, top, label, *, size=10, weight="normal", color=navy, align="left"):
+        fig.text(
+            x,
+            1 - top / height,
+            label,
+            ha=align,
+            va="center",
+            color=color,
+            fontsize=size,
+            weight=weight,
+            family="DejaVu Sans",
+        )
+
+    text(0.035, 0.27, "What a one-pixel shift hides", size=19, weight="bold")
+    text(
+        0.035,
+        0.62,
+        "Brown marks hidden pixels. The number below each mask is the percentage of ink removed.",
+        size=11,
+        color=MUTED,
+    )
+    for x, title in zip(
+        [0.235, 0.355, 0.475, 0.757, 0.842, 0.927],
+        ["Clean", "Aligned", "Shifted"] * 2,
+        strict=True,
+    ):
+        text(x, 1.06, title, weight="bold", align="center")
+    text(0.035, 1.06, "Image", weight="bold")
+    text(0.565, 1.06, "Predictions", weight="bold")
+    cache = {}
+    for r, row in enumerate(examples.itertuples()):
+        if row.seed not in cache:
+            data = cohort(row.seed)
+            cache[row.seed] = (data, evaluation_masks(row.seed, 8, len(data.test)))
+        data, masks = cache[row.seed]
+        pos = row.position
+        if data.test[pos] != row.image_id or data.y_test[pos] != row.digit:
+            raise ValueError("Incorrect image source")
+        top = 1.24 + 1.43 * r
+        y = 1 - top / height
+        fig.add_artist(
+            Line2D([0.035, 0.97], [y, y], transform=fig.transFigure, color="#DCE6ED", lw=1)
+        )
+        text(0.035, top + 0.36, f"Digit {row.digit}", size=13, weight="bold")
+        text(0.035, top + 0.68, f"ID {row.image_id} · split {row.seed}", size=9, color=MUTED)
+        text(0.035, top + 0.93, f"Draw {row.draw + 1} of 16", size=9, color=MUTED)
+        image = data.x_test[pos].reshape(8, 8)
+        for i, x in enumerate([0.235, 0.355, 0.475]):
+            rgb = np.repeat((image / 16)[:, :, None], 3, axis=2)
+            if i:
+                mask = masks[i - 1][row.draw, pos]
+                rgb[mask] = tint
+                lost = 100 * image[mask].sum() / image.sum()
+                text(x, top + 1.25, f"{lost:.1f}%", align="center", color=MUTED, size=9)
+            ax = fig.add_axes([x - 0.040, 1 - (top + 1.09) / height, 0.08, 0.96 / height])
+            ax.imshow(rgb, interpolation="nearest")
+            ax.set_axis_off()
+        for i, (side, title) in enumerate(
+            zip(("left", "right"), names[row.comparison], strict=True)
+        ):
+            center = top + 0.44 + i * 0.42
+            text(0.565, center, title, weight="bold")
+            for x, k in zip([0.757, 0.842, 0.927], ["clean", "aligned", "shifted"], strict=True):
+                pred = getattr(row, f"{side}_{k}")
+                text(
+                    x,
+                    center,
+                    str(pred),
+                    color="#006F63" if pred == row.digit else "#B14216",
+                    weight="bold",
+                    align="center",
+                    size=12,
+                )
+    text(
+        0.035,
+        height - 0.33,
+        "Both models were correct on the clean image. The six selected examples illustrate failures, not their frequency.",
+        size=10,
+        color=MUTED,
+    )
+    fig.canvas.print_figure(out / "examples.png", dpi=150, facecolor="white")
+    fig.clear()

@@ -53,7 +53,10 @@ To give the directory a predictable name, append `--out runs/my-study` once. Eve
 | --- | --- |
 | Quick CPU integration check | `uv run --frozen python -m digits smoke --device cpu` |
 | Primary experiment and controls only | `uv run --frozen python -m digits run --out runs/main` |
-| Render the edited PDF from the included study | `uv run --frozen python tools/brief.py --out reading.pdf` |
+| Compare all 45,000 exhaustive rows against direct CPU predictions | `uv run --frozen python tools/check_exact.py results --workers 3` |
+| Reconstruct both paired error decompositions | `uv run --frozen python tools/clean_pairs.py --check` |
+| Check the three generated README tables | `uv run --frozen python tools/check_readme.py` |
+| Render the edited PDF and README chart from the included study | `uv run --frozen python tools/brief.py --out reading.pdf --overview reading.png` |
 | Rebuild the main report without fitting | `uv run --frozen python -m digits report results/raw --out runs/reading` |
 | Enumerate masks from a verified full run | `uv run --frozen python -m digits.exact results/raw --out runs/all-masks --workers 4` |
 | Replay original fits on the other writer group, on the original device | `uv run --frozen python -m digits writers results/raw --out runs/writers` |
@@ -61,6 +64,8 @@ To give the directory a predictable name, append `--out runs/my-study` once. Eve
 | Compare a new main run to the reference | `uv run --frozen python -m digits compare results/raw runs/main` |
 
 The writer supplement replays 20 classical models and ten two-pass networks. The main manifest determines the device. All 877,500 predicted classes on the original splits and all ten final network digests must match before scoring the second panel. To change devices, run the full command to create a new primary run and a new matched panel together.
+
+The direct CPU check is a slower independent implementation. It fits twenty classifiers directly with scikit-learn and evaluates 264,420,000 masked cases. It does not import the research package. Use it separately when auditing the optimized implementation.
 
 The brief is a typeset interpretation of the included release. For new settings or findings, read the dynamically generated report and review the text before editing the brief.
 

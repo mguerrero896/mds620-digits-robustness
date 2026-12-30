@@ -1,14 +1,37 @@
 cff-version: 1.2.0
-message: "Please cite the software version used and acknowledge the original data and research listed in docs/PROVENANCE.md."
-title: "When uncertainty sampling meets missing strokes"
+message: "Cite the software version used. Credit Miguel Guerrero and Oscar Martinez for the original clean-data study. See docs/PROVENANCE.md for the AI-assisted extension."
+title: "When active learning loses its edge"
 authors:
-  - name: "Digits robustness study contributors"
+  - family-names: Guerrero
+    given-names: Miguel
 version: "1.0.0"
 type: software
-abstract: "A paired study of uncertainty sampling, visual occlusion and looped image models on scikit-learn Digits."
+abstract: "A paired study of uncertainty sampling, visual occlusion and looped image models on handwritten digits."
 keywords:
   - active learning
   - computer vision
   - occlusion
   - reproducibility
   - PyTorch
+references:
+  - type: data
+    title: "Optical Recognition of Handwritten Digits"
+    authors:
+      - family-names: Alpaydin
+        given-names: "E."
+      - family-names: Kaynak
+        given-names: "C."
+    year: 1998
+    doi: "10.24432/C50P49"
+    license: CC-BY-4.0
+  - type: unpublished
+    title: "ConvNets Beat Transformers in Parameter-Matched Looped Vision Models"
+    authors:
+      - family-names: Yang
+        given-names: Chaohao
+      - family-names: Moon
+        given-names: Jin Hong
+      - family-names: Bhattad
+        given-names: Anand
+    year: 2026
+    url: "https://arxiv.org/abs/2612.37755v1"

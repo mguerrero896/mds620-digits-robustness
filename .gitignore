@@ -19,3 +19,8 @@ runs/
 .DS_Store
 Thumbs.db
 .sys_forge/
+private/
+*.bundle
+*.zip
+*.pem
+*.key

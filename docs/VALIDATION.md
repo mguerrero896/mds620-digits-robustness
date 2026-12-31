@@ -53,7 +53,7 @@ The finite-mask implementation also benchmarked both prediction paths on the sam
 ## Checks a reviewer can run
 
 - The CPU suite passed **151 tests** on Windows and Linux. An additional Windows run passed all 151 in a source tree without `results/` or `runs/`. A separate CPU smoke test also succeeded offline using cached public packages.
-- Local CPU checks used an unprivileged, temporary Linux container. The [GitHub Actions workflow](../.github/workflows/ci.yml) was linted locally. No hosted run is claimed.
+- Local CPU checks used an unprivileged, temporary Linux container. The [first hosted GitHub Actions run](https://github.com/mguerrero896/mds620-digits-robustness/actions/runs/52885438878) on the [original research snapshot](https://github.com/mguerrero896/mds620-digits-robustness/commit/074c1687a19f735c2bf7dc34a3ba8b862d750f18) passed all 151 tests, verified the 29 report files and executed the eight notebook cells. [Current checks](https://github.com/mguerrero896/mds620-digits-robustness/actions/workflows/ci.yml) run on Ubuntu with CPU PyTorch.
 - The [notebook](../Study.ipynb) executed eight cells from cleared outputs. The README tables, paired error accounting, mask counts, crossover and writer summaries each have a machine check in the [reproduction guide](REPRODUCE.md).
 
 The independent reviews used parallel software agents and separate code paths. They do not constitute external peer review. Exact replay of stored results cannot establish that real annotation costs, other image distributions or different model designs will preserve the rankings.

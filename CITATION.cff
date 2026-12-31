@@ -6,6 +6,8 @@ authors:
     given-names: Miguel
 version: "1.0.0"
 type: software
+repository-code: "https://github.com/mguerrero896/mds620-digits-robustness"
+date-released: "2026-12-31"
 abstract: "A paired study of uncertainty sampling, visual occlusion and looped image models on handwritten digits."
 keywords:
   - active learning

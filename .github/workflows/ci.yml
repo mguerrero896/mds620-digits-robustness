@@ -38,5 +38,6 @@ jobs:
         run: |
           uv run --frozen python -m digits verify results
           uv run --frozen python tools/check_readme.py
+          uv run --frozen python -m tools.paired_example
           uv run --frozen python tools/clean_pairs.py --check
           uv run --frozen python tools/check_notebook.py

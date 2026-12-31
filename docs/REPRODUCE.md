@@ -55,6 +55,7 @@ To give the directory a predictable name, append `--out runs/my-study` once. Eve
 | Primary experiment and controls only | `uv run --frozen python -m digits run --out runs/main` |
 | Compare all 45,000 exhaustive rows against direct CPU predictions | `uv run --frozen python tools/check_exact.py results --workers 3` |
 | Reconstruct both paired error decompositions | `uv run --frozen python tools/clean_pairs.py --check` |
+| Check the example digit, paired masks and recorded predictions | `uv run --frozen python -m tools.paired_example` |
 | Check the three generated README tables | `uv run --frozen python tools/check_readme.py` |
 | Render the edited PDF and README chart from the included study | `uv run --frozen python tools/brief.py --out reading.pdf --overview reading.png` |
 | Rebuild the main report without fitting | `uv run --frozen python -m digits report results/raw --out runs/reading` |

@@ -1,14 +1,21 @@
 # When active learning loses its edge
 
-[Five-page brief](docs/RESEARCH_BRIEF.pdf) · [Full results](results/report/REPORT.md) · [Reading notebook](Study.ipynb) · [Protocol](docs/PROTOCOL.md) · [Reproduction](docs/REPRODUCE.md)
+[![CPU checks](https://github.com/mguerrero896/mds620-digits-robustness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mguerrero896/mds620-digits-robustness/actions/workflows/ci.yml) &nbsp; [Research brief (PDF)](docs/RESEARCH_BRIEF.pdf) · [Full results](results/report/REPORT.md) · [Notebook](Study.ipynb) · [Protocol](docs/PROTOCOL.md) · [Reproduce](#reproduce-the-study)
 
-**Which digits are worth labeling if parts of the image might disappear?** With a budget of 410 labels, uncertainty sampling beat uniform sampling on clean handwritten digits. Covering half the pixels with aligned squares reversed the average advantage for both logistic regression and random forests. The reversal also appeared on 3,823 images from other writers.
+**Which digits are worth labeling if parts of the image might disappear?** With 410 labels, uncertainty sampling beat random sampling on clean digits. Hiding half the pixels reversed the average advantage for both logistic regression and random forests. The reversal also held on 3,823 images from 30 other writers.
 
-![Active minus random accuracy for both classifiers on two panels. Both gains become losses under 50 percent occlusion. Random forest retains a small advantage at 25 percent shifted occlusion.](docs/overview.png)
+![Both logistic regressions read the clean digit as 2. Under mask A the margin model predicts 0 and the random model predicts 2. Under mask B their predictions are 2 and 3.](docs/paired-example.svg)
+
+*Both masks hide 32 of 64 pixels, shown in brown.* With mask A, only the logistic regression trained by random sampling reads the 2 correctly. With mask B, only the one trained by margin sampling does. These [selected examples](results/report/examples.csv) illustrate how coverage changes the outcome.
 
 ## How far does the reversal go?
 
-Each entry is active minus uniform accuracy in **percentage points**. A positive value favors active selection. The aligned mask hides eight of sixteen 2 × 2 tiles. The shifted mask moves exactly those tiles one pixel right and down with wraparound. The image stays fixed.
+![Active minus random accuracy for both classifiers on two panels. Both gains become losses under 50 percent occlusion. Random forest retains a small advantage at 25 percent shifted occlusion.](docs/overview.png)
+
+Positive values favor active selection. At 50% occlusion, the aligned mask hides eight of sixteen 2 × 2 tiles. The shifted mask moves those tiles one pixel right and down with wraparound. The image stays fixed.
+
+<details>
+<summary>See the mean accuracy gaps in percentage points</summary>
 
 <!-- results:selection -->
 
@@ -21,7 +28,9 @@ Each entry is active minus uniform accuracy in **percentage points**. A positive
 
 <!-- end:selection -->
 
-Each fit starts with one example per class, which assumes privileged class access in the simulation. After that, an oracle reveals only the labels requested. All learners see the same test images and 16 paired views per condition. The two panels share training sets.
+</details>
+
+Each split starts with one example per class, which assumes privileged class access in the simulation. An oracle then reveals only the requested labels. All learners see the same test images and 16 paired views per condition. The second panel uses the same training sets and verified replays of the original fits.
 
 - **Mask sampling.** Averaging all 12,870 half-image masks on the original splits leaves aligned gaps of −3.44 and −4.70 points. [Exhaustive check](results/exact/RESULTS.md)
 - **Other handwriting.** Both reversals held in all five pairs of fits on one shared evaluation panel. The original UCI training file served exclusively as additional test data. [Writer comparison](results/writers/RESULTS.md)
@@ -31,7 +40,7 @@ Each fit starts with one example per class, which assumes privileged class acces
 
 ## A one-pixel shift also changed the neural ranking
 
-Two small vision models reused weights over two passes. Both trained from scratch on exactly the same randomly acquired examples. The table adds classical fits with those same examples. Entries are mean accuracy on the original splits.
+The two vision models trained from scratch and reused weights over two passes. All four models below used the same 410 examples per split. The first ten cover all classes and the remaining 400 were selected uniformly at random. Entries are mean accuracy on the original splits.
 
 <!-- results:models -->
 
@@ -73,7 +82,15 @@ The splits overlap. The standard deviation describes split variation. There are 
 
 ## Reproduce the study
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on Windows or Linux x86-64. Run from the repository root.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on Windows or Linux x86-64. To check the saved evidence without fitting models, run
+
+```sh
+git clone https://github.com/mguerrero896/mds620-digits-robustness.git
+cd mds620-digits-robustness
+uv run --frozen python -m digits verify results
+```
+
+To train from scratch, rebuild the report and run all three supplemental analyses, use
 
 ```sh
 uv run --frozen python -m digits reproduce --workers 4
@@ -81,7 +98,7 @@ uv run --frozen python -m digits reproduce --workers 4
 
 This creates a fresh directory under `runs/`. The lock selects CUDA 12.8 PyTorch on Windows and CPU PyTorch on Linux. The Windows build falls back to CPU when CUDA is unavailable. The project includes the evaluation data. Only dependency installation requires network access.
 
-To inspect the recorded evidence without training, run `uv run --frozen python -m digits verify results`. See [validation](docs/VALIDATION.md), [artifact definitions](docs/ARTIFACTS.md) and [the tests](tests).
+[Reproduction guide](docs/REPRODUCE.md) · [Validation](docs/VALIDATION.md) · [Artifact definitions](docs/ARTIFACTS.md) · [Tests](tests) · [Releases](https://github.com/mguerrero896/mds620-digits-robustness/releases)
 
 ## Scope and credit
 
